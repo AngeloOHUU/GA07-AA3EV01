@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo - Mapa de Navegabilidad Web</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f0f4f8;
+  color: #1a1a2e;
+  overflow-x: hidden;
+}
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+/* SIDEBAR */
+.sidebar {
+  width: 260px;
+  background: #0B335A;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-header {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  background: #348081;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700;
+}
+.logo-text {
+  font-size: 16px; font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.logo-sub {
+  font-size: 11px; opacity: 0.6; margin-top: 2px;
+}
+.sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+}
+.nav-section {
+  margin-bottom: 20px;
+}
+.nav-section-title {
+  font-size: 10px; text-transform: uppercase;
+  letter-spacing: 1.2px; opacity: 0.5;
+  padding: 0 10px; margin-bottom: 8px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  font-size: 13px; cursor: pointer;
+  transition: all 0.2s; margin-bottom: 2px;
+  color: rgba(255,255,255,0.75);
+}
+.nav-item:hover {
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+.nav-item.active {
+  background: #348081;
+  color: #fff;
+}
+.nav-item svg {
+  width: 18px; height: 18px; opacity: 0.8;
+}
+.nav-item.active svg { opacity: 1; }
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px; opacity: 0.5;
+  text-align: center;
+}
+/* MAIN CONTENT */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.topbar {
+  height: 56px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.topbar-left {
+  display: flex; align-items: center; gap: 16px;
+}
+.breadcrumb {
+  font-size: 13px; color: #64748b;
+}
+.breadcrumb span { color: #0B335A; font-weight: 500; }
+.topbar-right {
+  display: flex; align-items: center; gap: 12px;
+}
+.btn {
+  padding: 7px 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: none; transition: all 0.2s;
+}
+.btn-primary {
+  background: #348081; color: #fff;
+}
+.btn-primary:hover { background: #2a6b6b; }
+.btn-ghost {
+  background: transparent; color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+.btn-ghost:hover { background: #f1f5f9; }
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #C0D4DE; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #0B335A;
+}
+/* CONTENT AREA */
+.content-area {
+  flex: 1; padding: 24px;
+  background: #f0f4f8;
+  overflow-y: auto;
+}
+.page-header {
+  margin-bottom: 20px;
+}
+.page-header h1 {
+  font-size: 22px; font-weight: 600; color: #0B335A;
+  margin-bottom: 4px;
+}
+.page-header p {
+  font-size: 13px; color: #64748b;
+}
+/* MAPA CONTAINER */
+.mapa-container {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+.mapa-toolbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: #C0D4DE;
+  border-bottom: 1px solid rgba(11,51,90,0.1);
+}
+.mapa-toolbar h3 {
+  font-size: 14px; font-weight: 600; color: #0B335A;
+  display: flex; align-items: center; gap: 8px;
+}
+.toolbar-actions {
+  display: flex; gap: 8px;
+}
+.toolbar-actions .btn {
+  padding: 5px 12px; font-size: 12px;
+}
+/* TREE MAP */
+.tree-wrapper {
+  padding: 28px 32px;
+  background: #fff;
+  overflow-x: auto;
+}
+.sitemap-tree {
+  display: flex; flex-direction: column;
+  gap: 10px; min-width: 700px;
+}
+.tree-node {
+  border-radius: 10px; overflow: hidden;
+}
+.tree-header {
+  display: flex; align-items: center;
+  gap: 10px; padding: 11px 14px;
+  background: #C0D4DE; cursor: pointer;
+  transition: all 0.2s; user-select: none;
+  border-radius: 10px;
+}
+.tree-header:hover {
+  background: color-mix(in srgb, #C0D4DE 80%, #348081);
+}
+.tree-header.root-node {
+  background: #0B335A; color: #fff;
+}
+.tree-header.root-node .node-icon { color: #fff; }
+.tree-header.root-node .node-badge {
+  background: #348081; color: #fff;
+}
+.tree-header.root-node .toggle-btn { color: #fff; }
+.node-icon {
+  width: 18px; height: 18px;
+  flex-shrink: 0; color: #0B335A;
+}
+.node-title {
+  font-size: 13.5px; font-weight: 500;
+  flex: 1;
+}
+.node-badge {
+  font-size: 10px; background: #0B335A;
+  color: #fff; padding: 2px 8px;
+  border-radius: 10px; font-weight: 500;
+}
+.toggle-btn {
+  width: 18px; height: 18px;
+  display: flex; align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+  color: #0B335A;
+}
+.toggle-btn.collapsed { transform: rotate(-90deg); }
+.leaf .toggle-btn { visibility: hidden; }
+.children-container {
+  padding-left: 28px;
+  display: flex; flex-direction: column;
+  gap: 8px; margin-top: 8px;
+}
+.children-container.collapsed { display: none; }
+.section-node > .tree-header {
+  background: color-mix(in srgb, #C0D4DE 70%, #fff);
+  border-left: 3px solid #348081;
+}
+.page-node > .tree-header {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.page-node > .tree-header:hover {
+  background: #f1f5f9;
+  border-color: #348081;
+}
+/* CONNECTORS */
+.connector-wrap {
+  position: relative;
+}
+.connector-wrap::before {
+  content: ''; position: absolute;
+  left: -18px; top: -8px; bottom: 50%;
+  width: 2px; background: #348081;
+  opacity: 0.35;
+}
+.connector-wrap::after {
+  content: ''; position: absolute;
+  left: -18px; top: 50%;
+  width: 16px; height: 2px;
+  background: #348081; opacity: 0.35;
+  border-radius: 0 2px 2px 0;
+}
+/* LEGEND INSIDE */
+.mapa-legend {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  padding: 12px 20px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+.legend-item {
+  display: flex; align-items: center;
+  gap: 6px; font-size: 11px;
+  color: #64748b;
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { width: 200px; }
+  .tree-wrapper { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-area">
+        <div class="logo-icon">N</div>
+        <div>
+          <div class="logo-text">NavegaWeb</div>
+          <div class="logo-sub">Mapa de Navegabilidad</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">General</div>
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Paginas
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Analytics
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Configuracion</div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Ajustes
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      Prototipo v1.0 - Mapa de Navegacion
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">Proyectos / <span>Mapa de Navegabilidad Web</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost">Vista previa</button>
+        <button class="btn btn-primary">Exportar</button>
+        <div class="user-avatar">JD</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="page-header">
+        <h1>Mapa de Navegabilidad Web</h1>
+        <p>Estructura jerarquica de todas las paginas y secciones del sitio web.</p>
+      </div>
+
+      <div class="mapa-container">
+        <div class="mapa-toolbar">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B335A" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Arbol de Navegacion
+          </h3>
+          <div class="toolbar-actions">
+            <button class="btn btn-ghost" onclick="expandAll()">Expandir todo</button>
+            <button class="btn btn-ghost" onclick="collapseAll()">Colapsar todo</button>
+          </div>
+        </div>
+
+        <div class="tree-wrapper">
+          <div class="sitemap-tree" id="sitemap-tree"></div>
+        </div>
+
+        <div class="mapa-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#0B335A"></div> Pagina principal</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#348081"></div> Seccion / Categoria</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C0D4DE;border:1px solid #0B335A"></div> Pagina de contenido</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#348081;opacity:0.4"></div> Conexion</div>
+          <div class="legend-item" style="margin-left:auto"><b>Total paginas:</b> 23</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const treeData = [
+  {
+    id: 'home', title: 'Inicio', type: 'root', icon: 'browser', badge: 'Home',
+    children: [
+      {
+        id: 'nosotros', title: 'Nosotros', type: 'section', icon: 'info', badge: 'Seccion',
+        children: [
+          { id: 'mision', title: 'Mision y Vision', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'equipo', title: 'Equipo', type: 'page', icon: 'profile', badge: 'Pagina' },
+          { id: 'historia', title: 'Historia', type: 'page', icon: 'document', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'servicios', title: 'Servicios', type: 'section', icon: 'catalog', badge: 'Seccion',
+        children: [
+          { id: 'serv-dev', title: 'Desarrollo Web', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'serv-app', title: 'Apps Moviles', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'serv-cons', title: 'Consultoria', type: 'page', icon: 'document', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'portafolio', title: 'Portafolio', type: 'section', icon: 'folder', badge: 'Seccion',
+        children: [
+          { id: 'port-web', title: 'Proyectos Web', type: 'page', icon: 'desktop', badge: 'Pagina' },
+          { id: 'port-mov', title: 'Proyectos Moviles', type: 'page', icon: 'desktop', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'blog', title: 'Blog / Noticias', type: 'section', icon: 'document', badge: 'Seccion',
+        children: [
+          { id: 'blog-list', title: 'Listado de Articulos', type: 'page', icon: 'list', badge: 'Pagina' },
+          { id: 'blog-article', title: 'Articulo Individual', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'blog-search', title: 'Busqueda', type: 'page', icon: 'search', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'contacto', title: 'Contacto', type: 'section', icon: 'link', badge: 'Seccion',
+        children: [
+          { id: 'contact-form', title: 'Formulario de Contacto', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'contact-faq', title: 'Preguntas Frecuentes', type: 'page', icon: 'info', badge: 'Pagina' },
+          { id: 'contact-ubi', title: 'Ubicacion', type: 'page', icon: 'desktop', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'cuenta', title: 'Mi Cuenta', type: 'section', icon: 'profile', badge: 'Seccion',
+        children: [
+          { id: 'login', title: 'Iniciar Sesion', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'registro', title: 'Registro', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'perfil', title: 'Perfil de Usuario', type: 'page', icon: 'profile', badge: 'Pagina' },
+          { id: 'config', title: 'Configuracion', type: 'page', icon: 'setting', badge: 'Pagina' }
+        ]
+      },
+      {
+        id: 'admin', title: 'Panel Administrativo', type: 'section', icon: 'setting', badge: 'Seccion',
+        children: [
+          { id: 'adm-dash', title: 'Dashboard', type: 'page', icon: 'desktop', badge: 'Pagina' },
+          { id: 'adm-users', title: 'Gestion de Usuarios', type: 'page', icon: 'profile', badge: 'Pagina' },
+          { id: 'adm-content', title: 'Gestion de Contenido', type: 'page', icon: 'document', badge: 'Pagina' },
+          { id: 'adm-settings', title: 'Configuracion del Sitio', type: 'page', icon: 'setting', badge: 'Pagina' }
+        ]
+      }
+    ]
+  }
+];
+
+const icons = {
+  browser: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  catalog: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+  document: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  folder: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
+  link: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+  desktop: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  profile: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  setting: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
+  search: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  info: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  list: '<svg class="node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>'
+};
+
+function renderNode(node, depth) {
+  const hasChildren = node.children && node.children.length > 0;
+  const typeClass = node.type === 'root' ? 'root-node' : node.type === 'section' ? 'section-node' : 'page-node';
+  const iconSvg = icons[node.icon] || icons.document;
+  
+  return `
+    <div class="tree-node ${typeClass} connector-wrap" data-id="${node.id}">
+      <div class="tree-header ${node.type === 'root' ? 'root-node' : ''}" onclick="toggleNode('${node.id}')">
+        <span class="toggle-btn ${hasChildren ? '' : 'collapsed'}" data-toggle="${node.id}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+        ${iconSvg}
+        <span class="node-title">${node.title}</span>
+        <span class="node-badge">${node.badge}</span>
+      </div>
+      ${hasChildren ? `<div class="children-container" data-children="${node.id}">${node.children.map(c => renderNode(c, depth + 1)).join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function toggleNode(id) {
+  const childrenEl = document.querySelector(`[data-children="${id}"]`);
+  const toggleEl = document.querySelector(`[data-toggle="${id}"]`);
+  if (childrenEl) {
+    childrenEl.classList.toggle('collapsed');
+    toggleEl.classList.toggle('collapsed');
+  }
+}
+
+function expandAll() {
+  document.querySelectorAll('.children-container').forEach(c => c.classList.remove('collapsed'));
+  document.querySelectorAll('.toggle-btn').forEach(t => t.classList.remove('collapsed'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.children-container').forEach(c => c.classList.add('collapsed'));
+  document.querySelectorAll('.toggle-btn').forEach(t => t.classList.add('collapsed'));
+}
+
+document.getElementById('sitemap-tree').innerHTML = treeData.map(n => renderNode(n, 0)).join('');
+</script>
+</body>
+</html>

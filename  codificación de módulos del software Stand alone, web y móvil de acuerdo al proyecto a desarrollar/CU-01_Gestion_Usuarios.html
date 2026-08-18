@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OHUU HSEQ - Iniciar Sesion (CU-01)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #0B335A;
+      --color-primary-light: #154c80;
+      --color-secondary: #348081;
+      --color-secondary-light: #45a0a1;
+      --color-accent: #D4AF37;
+      --color-accent-light: #e8c95a;
+      --color-bg-light: #C0D4DE;
+      --color-bg-main: #f5f7fa;
+      --color-danger: #dc2626;
+      --color-success: #16a34a;
+      --color-warning: #ca8a04;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(11, 51, 90, 0.12);
+      --shadow-lg: 0 8px 30px rgba(11, 51, 90, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--color-bg-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fondo decorativo */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      right: -30%;
+      width: 80vw;
+      height: 80vw;
+      background: radial-gradient(circle, rgba(52,128,129,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -40%;
+      left: -20%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(11,51,90,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .login-wrapper {
+      display: flex;
+      width: 100%;
+      max-width: 960px;
+      min-height: 560px;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Panel izquierdo - Branding */
+    .brand-panel {
+      flex: 1;
+      background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 300px;
+      height: 300px;
+      background: rgba(212, 175, 55, 0.12);
+      border-radius: 50%;
+    }
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      left: -60px;
+      width: 200px;
+      height: 200px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+
+    .brand-header {
+      position: relative;
+      z-index: 1;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .brand-logo svg {
+      width: 56px;
+      height: 56px;
+    }
+    .brand-logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand-logo-text span {
+      color: var(--color-accent);
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .brand-subtitle {
+      font-size: 14px;
+      opacity: 0.85;
+      line-height: 1.6;
+      max-width: 320px;
+    }
+
+    .brand-features {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding-top: 32px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand-footer {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      opacity: 0.6;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+
+    /* Panel derecho - Formulario */
+    .form-panel {
+      flex: 1;
+      padding: 48px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .form-header {
+      margin-bottom: 32px;
+    }
+    .form-header h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+    .form-header p {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-input-wrapper {
+      position: relative;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: #1e293b;
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-secondary);
+      box-shadow: 0 0 0 3px rgba(52,128,129,0.12);
+    }
+    .form-input.error {
+      border-color: var(--color-danger);
+      background: #fef2f2;
+    }
+    .form-input.success {
+      border-color: var(--color-success);
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+    .form-input:focus + .input-icon,
+    .form-input:not(:placeholder-shown) + .input-icon {
+      color: var(--color-secondary);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+    .password-toggle:hover { color: var(--color-primary); }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #475569;
+      cursor: pointer;
+    }
+    .remember-me input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-secondary);
+      cursor: pointer;
+    }
+    .forgot-link {
+      color: var(--color-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(11, 51, 90, 0.25);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .btn-primary.loading .spinner { display: inline-block; }
+    .btn-primary.loading .btn-text { opacity: 0.7; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      animation: slideDown 0.3s ease;
+    }
+    .alert.show { display: flex; }
+    .alert-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--color-danger);
+    }
+    .alert-warning {
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      color: var(--color-warning);
+    }
+    .alert-success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--color-success);
+    }
+    .alert-icon { flex-shrink: 0; margin-top: 1px; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .attempts-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .attempt-dots {
+      display: flex;
+      gap: 4px;
+    }
+    .attempt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: all 0.3s ease;
+    }
+    .attempt-dot.failed { background: var(--color-danger); }
+    .attempt-dot.success { background: var(--color-success); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+
+    .demo-credentials {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .demo-credentials strong {
+      color: var(--color-primary);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .demo-row:last-child { margin-bottom: 0; }
+    .demo-label { color: #94a3b8; }
+    .demo-value {
+      font-family: 'SF Mono', monospace;
+      background: #fff;
+      padding: 1px 8px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .demo-value:hover {
+      border-color: var(--color-secondary);
+      color: var(--color-secondary);
+    }
+
+    /* Pantalla de carga post-login */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--color-primary);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      color: #fff;
+    }
+    .loading-screen.show { display: flex; }
+    .loading-screen .loader-ring {
+      width: 56px;
+      height: 56px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--color-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    .loading-screen h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .loading-screen p {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    /* Panel de sesion activa (simulado) */
+    .session-panel {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .session-panel.show { display: block; }
+    .session-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .session-user {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .session-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .session-info h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .session-info p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .session-role-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .session-body {
+      padding: 32px;
+    }
+    .session-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .session-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .session-card:hover {
+      border-color: var(--color-secondary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .session-card-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .session-card h4 {
+      font-size: 13px;
+      color: var(--color-primary);
+      margin-bottom: 4px;
+    }
+    .session-card p {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .btn-logout {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+      padding: 10px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover {
+      background: #fef2f2;
+      color: var(--color-danger);
+      border-color: #fecaca;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .login-wrapper { flex-direction: column; min-height: auto; }
+      .brand-panel { padding: 32px 24px; min-height: 200px; }
+      .form-panel { padding: 32px 24px; }
+      .brand-title { font-size: 22px; }
+      .form-header h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Pantalla de Login -->
+<div class="login-wrapper" id="loginWrapper">
+  <div class="brand-panel">
+    <div class="brand-header">
+      <div class="brand-logo">
+        <svg width="56" height="56" viewBox="0 0 200 120" fill="none">
+          <circle cx="50" cy="35" r="18" stroke="white" stroke-width="3" fill="none"/>
+          <circle cx="50" cy="35" r="6" stroke="white" stroke-width="2.5" fill="none"/>
+          <path d="M50 53 L50 62 M42 62 L58 62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="75" y="45" width="12" height="25" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+          <rect x="92" y="35" width="12" height="35" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+          <rect x="109" y="25" width="12" height="45" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+          <circle cx="135" cy="55" r="5" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="150" cy="40" r="5" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="165" cy="25" r="5" stroke="white" stroke-width="2" fill="none"/>
+          <path d="M135 55 L150 40 L165 25" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M165 15 L170 10 L175 15 L180 8 L185 15" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="45" y="105" font-family="Inter,sans-serif" font-size="22" font-weight="800" fill="white">OHUU</text>
+          <text x="108" y="105" font-family="Inter,sans-serif" font-size="22" font-weight="800" fill="#D4AF37">HSEQ</text>
+          <path d="M60 112 Q100 135 140 112" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-logo-text">OHUU <span>HSEQ</span></div>
+      </div>
+      <h1 class="brand-title">Sistema de Gestion de Seguridad y Salud en el Trabajo</h1>
+      <p class="brand-subtitle">Plataforma SaaS multi-tenant para el control integral del SG-SST, alineada con el Decreto 1072 de 2015 y la Resolucion 0312 de 2019.</p>
+    </div>
+    <div class="brand-features">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <span>Control de acceso basado en roles (RBAC)</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <span>Biblioteca normativa indexada en tiempo real</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <span>Seguimiento de planes de accion correctivos</span>
+      </div>
+    </div>
+    <div class="brand-footer">
+      OHUU HSEQ v0.3.1 | Cumplimiento normativo Colombia
+    </div>
+  </div>
+
+  <div class="form-panel">
+    <div class="form-header">
+      <h2>Bienvenido de nuevo</h2>
+      <p>Ingresa tus credenciales para acceder a la plataforma</p>
+    </div>
+
+    <div class="alert alert-error" id="alertError">
+      <span class="alert-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+      <span id="alertErrorText">Credenciales incorrectas. Por favor verifica tu email y contrasena.</span>
+    </div>
+
+    <div class="alert alert-warning" id="alertWarning">
+      <span class="alert-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </span>
+      <span id="alertWarningText">Cuenta bloqueada tras 5 intentos fallidos. Contacta al administrador.</span>
+    </div>
+
+    <div class="alert alert-success" id="alertSuccess">
+      <span class="alert-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+      <span id="alertSuccessText">Autenticacion exitosa. Redirigiendo...</span>
+    </div>
+
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Correo electronico</label>
+        <div class="form-input-wrapper">
+          <input type="email" class="form-input" id="email" placeholder="usuario@empresa.com" required autocomplete="email">
+          <span class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Contrasena</label>
+        <div class="form-input-wrapper">
+          <input type="password" class="form-input" id="password" placeholder="••••••••" required autocomplete="current-password">
+          <span class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <button type="button" class="password-toggle" onclick="togglePassword()" title="Mostrar/Ocultar">
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" id="rememberMe">
+          <span>Recordarme</span>
+        </label>
+        <a href="#" class="forgot-link" onclick="showForgot()">Olvide mi contrasena</a>
+      </div>
+
+      <button type="submit" class="btn-primary" id="btnLogin">
+        <span class="spinner"></span>
+        <span class="btn-text">Iniciar Sesion</span>
+      </button>
+    </form>
+
+    <div class="attempts-indicator">
+      <span>Intentos fallidos:</span>
+      <div class="attempt-dots" id="attemptDots">
+        <div class="attempt-dot" id="dot1"></div>
+        <div class="attempt-dot" id="dot2"></div>
+        <div class="attempt-dot" id="dot3"></div>
+        <div class="attempt-dot" id="dot4"></div>
+        <div class="attempt-dot" id="dot5"></div>
+      </div>
+      <span id="attemptCount">0/5</span>
+    </div>
+
+    <div class="divider">o prueba con credenciales de demo</div>
+
+    <div class="demo-credentials">
+      <strong>Credenciales de prueba</strong>
+      <div class="demo-row">
+        <span class="demo-label">Inspector:</span>
+        <span class="demo-value" onclick="fillDemo('inspector')">inspector@ohuu.com / inspector123</span>
+      </div>
+      <div class="demo-row">
+        <span class="demo-label">Responsable HSEQ:</span>
+        <span class="demo-value" onclick="fillDemo('admin')">admin@ohuu.com / admin123</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pantalla de carga -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loader-ring"></div>
+  <h3 id="loadingText">Verificando credenciales...</h3>
+  <p id="loadingSubtext">Estableciendo conexion segura (TLS 1.3)</p>
+</div>
+
+<!-- Panel de sesion activa -->
+<div class="session-panel" id="sessionPanel">
+  <div class="session-header">
+    <div class="session-user">
+      <div class="session-avatar" id="sessionAvatar">A</div>
+      <div class="session-info">
+        <h3 id="sessionName">Administrador HSEQ</h3>
+        <p id="sessionEmail">admin@ohuu.com</p>
+      </div>
+    </div>
+    <div class="session-role-badge" id="sessionRoleBadge">RESPONSABLE HSEQ</div>
+  </div>
+  <div class="session-body">
+    <div class="session-grid">
+      <div class="session-card" onclick="alert('Navegando a: Reportar Hallazgo (CU-02)')">
+        <div class="session-card-icon">📋</div>
+        <h4>Reportar Hallazgo</h4>
+        <p>Captura condiciones inseguras en campo</p>
+      </div>
+      <div class="session-card" onclick="alert('Navegando a: Biblioteca Normativa (CU-03)')">
+        <div class="session-card-icon">📚</div>
+        <h4>Biblioteca Normativa</h4>
+        <p>Consulta corpus legal del SG-SST</p>
+      </div>
+      <div class="session-card" onclick="alert('Navegando a: Planes de Accion (CU-04)')">
+        <div class="session-card-icon">🎯</div>
+        <h4>Planes de Accion</h4>
+        <p>Gestiona correctivos vinculados</p>
+      </div>
+      <div class="session-card" onclick="alert('Navegando a: Seguimiento (CU-05)')">
+        <div class="session-card-icon">✅</div>
+        <h4>Seguimiento de Tareas</h4>
+        <p>Audita y cierra tareas correctivas</p>
+      </div>
+      <div class="session-card" onclick="alert('Navegando a: Dashboard (CU-06)')">
+        <div class="session-card-icon">📊</div>
+        <h4>Dashboard Analitico</h4>
+        <p>KPIs e indicadores de cumplimiento</p>
+      </div>
+      <div class="session-card" onclick="alert('Navegando a: Gestion de Usuarios')">
+        <div class="session-card-icon">👥</div>
+        <h4>Gestion de Usuarios</h4>
+        <p>Administra roles y permisos RBAC</p>
+      </div>
+    </div>
+    <div style="text-align: center;">
+      <button class="btn-logout" onclick="logout()">Cerrar Sesion</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let failedAttempts = 0;
+const MAX_ATTEMPTS = 5;
+let isLocked = false;
+
+const users = {
+  'inspector@ohuu.com': { password: 'inspector123', role: 'Inspector', name: 'Carlos Martinez' },
+  'admin@ohuu.com': { password: 'admin123', role: 'Responsable HSEQ', name: 'Dra. Ana Lopez' }
+};
+
+function togglePassword() {
+  const input = document.getElementById('password');
+  const icon = document.getElementById('eyeIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    input.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+function hideAlerts() {
+  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
+}
+
+function showAlert(type, message) {
+  hideAlerts();
+  const alert = document.getElementById('alert' + type.charAt(0).toUpperCase() + type.slice(1));
+  document.getElementById('alert' + type.charAt(0).toUpperCase() + type.slice(1) + 'Text').textContent = message;
+  alert.classList.add('show');
+}
+
+function updateAttemptDots() {
+  for (let i = 1; i <= 5; i++) {
+    const dot = document.getElementById('dot' + i);
+    dot.className = 'attempt-dot';
+    if (i <= failedAttempts) dot.classList.add('failed');
+  }
+  document.getElementById('attemptCount').textContent = failedAttempts + '/5';
+  if (failedAttempts >= 3) {
+    document.getElementById('attemptCount').style.color = 'var(--color-danger)';
+  }
+}
+
+function fillDemo(type) {
+  if (isLocked) return;
+  const email = type === 'inspector' ? 'inspector@ohuu.com' : 'admin@ohuu.com';
+  const pass = type === 'inspector' ? 'inspector123' : 'admin123';
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pass;
+  document.getElementById('email').classList.add('success');
+  document.getElementById('password').classList.add('success');
+  setTimeout(() => {
+    document.getElementById('email').classList.remove('success');
+    document.getElementById('password').classList.remove('success');
+  }, 1500);
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  if (isLocked) {
+    showAlert('warning', 'Cuenta bloqueada tras 5 intentos fallidos. Contacta al administrador.');
+    return false;
+  }
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('btnLogin');
+
+  hideAlerts();
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const user = users[email];
+
+    if (user && user.password === password) {
+      failedAttempts = 0;
+      updateAttemptDots();
+      showAlert('success', 'Autenticacion exitosa. Redirigiendo al panel...');
+
+      setTimeout(() => {
+        document.getElementById('loadingScreen').classList.add('show');
+        document.getElementById('loadingText').textContent = 'Bienvenido, ' + user.name;
+        document.getElementById('loadingSubtext').textContent = 'Cargando modulos segun tu rol: ' + user.role;
+
+        setTimeout(() => {
+          document.getElementById('loginWrapper').style.display = 'none';
+          document.getElementById('loadingScreen').classList.remove('show');
+          showSessionPanel(user);
+        }, 1500);
+      }, 800);
+    } else {
+      failedAttempts++;
+      updateAttemptDots();
+      btn.classList.remove('loading');
+      btn.disabled = false;
+
+      if (failedAttempts >= MAX_ATTEMPTS) {
+        isLocked = true;
+        document.getElementById('email').disabled = true;
+        document.getElementById('password').disabled = true;
+        document.getElementById('btnLogin').disabled = true;
+        showAlert('warning', 'Cuenta bloqueada tras 5 intentos fallidos. Contacta al administrador del sistema.');
+      } else {
+        const remaining = MAX_ATTEMPTS - failedAttempts;
+        showAlert('error', 'Credenciales incorrectas. Intentos restantes: ' + remaining);
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+      }
+    }
+  }, 1200);
+
+  return false;
+}
+
+function showSessionPanel(user) {
+  const panel = document.getElementById('sessionPanel');
+  document.getElementById('sessionName').textContent = user.name;
+  document.getElementById('sessionEmail').textContent = Object.keys(users).find(k => users[k] === user);
+  document.getElementById('sessionAvatar').textContent = user.name.charAt(0);
+  document.getElementById('sessionRoleBadge').textContent = user.role.toUpperCase();
+
+  const cards = panel.querySelectorAll('.session-card');
+  cards.forEach(c => c.style.display = '');
+  if (user.role === 'Inspector') {
+    cards[2].style.display = 'none';
+    cards[4].style.display = 'none';
+    cards[5].style.display = 'none';
+  }
+
+  panel.classList.add('show');
+}
+
+function logout() {
+  document.getElementById('sessionPanel').classList.remove('show');
+  document.getElementById('loginWrapper').style.display = 'flex';
+  document.getElementById('email').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('email').disabled = false;
+  document.getElementById('password').disabled = false;
+  document.getElementById('btnLogin').disabled = false;
+  hideAlerts();
+  failedAttempts = 0;
+  isLocked = false;
+  updateAttemptDots();
+}
+
+function showForgot() {
+  alert('Funcionalidad de recuperacion de contrasena: Se enviara un enlace de restablecimiento al correo registrado.');
+}
+
+updateAttemptDots();
+</script>
+
+</body>
+</html>

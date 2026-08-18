@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OHUU HSEQ - Reportar Hallazgo (CU-02)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #0B335A;
+      --color-primary-light: #154c80;
+      --color-secondary: #348081;
+      --color-secondary-light: #45a0a1;
+      --color-accent: #D4AF37;
+      --color-accent-light: #e8c95a;
+      --color-bg-light: #C0D4DE;
+      --color-bg-main: #f5f7fa;
+      --color-danger: #dc2626;
+      --color-danger-light: #fef2f2;
+      --color-success: #16a34a;
+      --color-success-light: #f0fdf4;
+      --color-warning: #ca8a04;
+      --color-warning-light: #fefce8;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(11, 51, 90, 0.12);
+      --shadow-lg: 0 8px 30px rgba(11, 51, 90, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--color-bg-main);
+      min-height: 100vh;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(11,51,90,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-brand svg {
+      width: 40px;
+      height: 40px;
+    }
+    .header-brand-text {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .header-brand-text span { color: var(--color-accent); }
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .header-user-info { text-align: right; }
+    .header-user-info .name { font-size: 13px; font-weight: 600; }
+    .header-user-info .role { font-size: 10px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Layout */
+    .app-layout {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      padding: 24px 16px;
+      flex-shrink: 0;
+    }
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+    .sidebar-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      padding-left: 12px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .sidebar-item:hover {
+      background: #f1f5f9;
+      color: var(--color-primary);
+    }
+    .sidebar-item.active {
+      background: linear-gradient(135deg, rgba(11,51,90,0.08) 0%, rgba(52,128,129,0.08) 100%);
+      color: var(--color-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--color-accent);
+    }
+    .sidebar-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+    }
+    .page-header {
+      margin-bottom: 28px;
+    }
+    .page-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: #64748b;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: var(--color-secondary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-header h3 .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-secondary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-body {
+      padding: 24px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-label .required { color: var(--color-danger); }
+    .form-input, .form-select, .form-textarea {
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: #1e293b;
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-secondary);
+      box-shadow: 0 0 0 3px rgba(52,128,129,0.12);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    /* Criticidad badges */
+    .criticidad-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .criticidad-option {
+      flex: 1;
+      min-width: 120px;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+    }
+    .criticidad-option:hover { border-color: var(--color-secondary); }
+    .criticidad-option.active {
+      border-color: currentColor;
+      background: rgba(0,0,0,0.03);
+    }
+    .criticidad-option .criticidad-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .criticidad-option .criticidad-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .criticidad-option .criticidad-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .criticidad-bajo { color: var(--color-success); }
+    .criticidad-medio { color: var(--color-warning); }
+    .criticidad-alto { color: var(--color-danger); }
+
+    /* File upload */
+    .file-upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+    .file-upload-zone:hover {
+      border-color: var(--color-secondary);
+      background: rgba(52,128,129,0.04);
+    }
+    .file-upload-zone.dragover {
+      border-color: var(--color-accent);
+      background: rgba(212,175,55,0.08);
+    }
+    .file-upload-zone .upload-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+    .file-upload-zone h4 {
+      font-size: 14px;
+      color: var(--color-primary);
+      margin-bottom: 4px;
+    }
+    .file-upload-zone p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .file-upload-zone .upload-limit {
+      font-size: 11px;
+      color: var(--color-secondary);
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    #fileInput { display: none; }
+
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--color-success-light);
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+    }
+    .file-preview.show { display: flex; }
+    .file-preview img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .file-preview-info {
+      flex: 1;
+    }
+    .file-preview-info .filename {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+    .file-preview-info .filesize {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .file-preview .file-remove {
+      background: none;
+      border: none;
+      color: var(--color-danger);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      transition: transform 0.2s;
+    }
+    .file-preview .file-remove:hover { transform: scale(1.2); }
+
+    /* Norma selector */
+    .norma-search {
+      position: relative;
+    }
+    .norma-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      margin-top: 4px;
+    }
+    .norma-results.show { display: block; }
+    .norma-result-item {
+      padding: 10px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s;
+    }
+    .norma-result-item:hover { background: #f8fafc; }
+    .norma-result-item .norma-numero { font-weight: 600; color: var(--color-primary); }
+    .norma-result-item .norma-desc { color: #64748b; font-size: 12px; }
+    .norma-selected {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--color-bg-light);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+    .norma-selected.show { display: flex; }
+    .norma-selected .norma-tag {
+      background: var(--color-primary);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .btn {
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(11,51,90,0.25);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .btn .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .btn.loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Alert */
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      animation: slideDown 0.3s ease;
+    }
+    .alert.show { display: flex; }
+    .alert-error { background: var(--color-danger-light); border: 1px solid #fecaca; color: var(--color-danger); }
+    .alert-success { background: var(--color-success-light); border: 1px solid #bbf7d0; color: var(--color-success); }
+    .alert-warning { background: var(--color-warning-light); border: 1px solid #fde68a; color: var(--color-warning); }
+    .alert-icon { flex-shrink: 0; margin-top: 1px; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Success Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,51,90,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 40px;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--color-success-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 28px;
+    }
+    .modal h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .modal-id {
+      background: var(--color-bg-light);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'SF Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-primary);
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    /* Recent findings */
+    .recent-findings {
+      margin-top: 8px;
+    }
+    .finding-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s;
+    }
+    .finding-item:hover { background: #f8fafc; }
+    .finding-item:last-child { border-bottom: none; }
+    .finding-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .badge-bajo { background: #dcfce7; color: #166534; }
+    .badge-medio { background: #fef9c3; color: #854d0e; }
+    .badge-alto { background: #fee2e2; color: #991b1b; }
+    .badge-pendiente { background: #f1f5f9; color: #475569; }
+    .finding-info { flex: 1; min-width: 0; }
+    .finding-info .title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .finding-info .meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .finding-date {
+      font-size: 11px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app-layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+      .form-grid { grid-template-columns: 1fr; }
+      .main-content { padding: 20px; }
+      .app-header { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-brand">
+    <svg viewBox="0 0 200 120" fill="none">
+      <circle cx="50" cy="35" r="18" stroke="white" stroke-width="3" fill="none"/>
+      <circle cx="50" cy="35" r="6" stroke="white" stroke-width="2.5" fill="none"/>
+      <path d="M50 53 L50 62 M42 62 L58 62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="75" y="45" width="12" height="25" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+      <rect x="92" y="35" width="12" height="35" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+      <rect x="109" y="25" width="12" height="45" rx="1" stroke="white" stroke-width="2.5" fill="none"/>
+      <circle cx="135" cy="55" r="5" stroke="white" stroke-width="2" fill="none"/>
+      <circle cx="150" cy="40" r="5" stroke="white" stroke-width="2" fill="none"/>
+      <circle cx="165" cy="25" r="5" stroke="white" stroke-width="2" fill="none"/>
+      <path d="M135 55 L150 40 L165 25" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M165 15 L170 10 L175 15 L180 8 L185 15" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="45" y="105" font-family="Inter,sans-serif" font-size="22" font-weight="800" fill="white">OHUU</text>
+      <text x="108" y="105" font-family="Inter,sans-serif" font-size="22" font-weight="800" fill="#D4AF37">HSEQ</text>
+      <path d="M60 112 Q100 135 140 112" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="header-brand-text">OHUU <span>HSEQ</span></div>
+  </div>
+  <div class="header-user">
+    <div class="header-user-info">
+      <div class="name">Carlos Martinez</div>
+      <div class="role">Inspector / Operario</div>
+    </div>
+    <div class="header-avatar">CM</div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Menu Principal</div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Inicio
+      </div>
+      <div class="sidebar-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Reportar Hallazgo
+      </div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Biblioteca Normativa
+      </div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Seguimiento
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Analitica</div>
+      <div class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Dashboard
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="breadcrumb">
+      <a href="#">Inicio</a>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Reportar Hallazgo</span>
+    </div>
+
+    <div class="page-header">
+      <h1>Reportar Hallazgo</h1>
+      <p>Captura una condicion insegura detectada en campo. Todos los campos marcados con * son obligatorios.</p>
+    </div>
+
+    <div class="alert alert-error" id="alertError">
+      <span class="alert-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+      <span id="alertErrorText"></span>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card">
+      <div class="card-header">
+        <h3><span class="step-number">1</span> Informacion del Hallazgo</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Titulo del Hallazgo <span class="required">*</span></label>
+            <input type="text" class="form-input" id="titulo" placeholder="Ej: Cable electrico expuesto en zona de paso">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ubicacion / Area <span class="required">*</span></label>
+            <input type="text" class="form-input" id="ubicacion" placeholder="Ej: Bodega Principal - Nave 3">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Descripcion Detallada <span class="required">*</span></label>
+            <textarea class="form-textarea" id="descripcion" placeholder="Describa la condicion insegura observada, incluyendo circunstancias y posibles consecuencias..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><span class="step-number">2</span> Nivel de Criticidad</h3>
+      </div>
+      <div class="card-body">
+        <div class="criticidad-options">
+          <div class="criticidad-option criticidad-bajo" onclick="selectCriticidad('bajo', this)">
+            <div class="criticidad-icon">🟢</div>
+            <div class="criticidad-label">Bajo</div>
+            <div class="criticidad-desc">Riesgo minimo, controlable</div>
+          </div>
+          <div class="criticidad-option criticidad-medio" onclick="selectCriticidad('medio', this)">
+            <div class="criticidad-icon">🟡</div>
+            <div class="criticidad-label">Medio</div>
+            <div class="criticidad-desc">Requiere atencion pronta</div>
+          </div>
+          <div class="criticidad-option criticidad-alto" onclick="selectCriticidad('alto', this)">
+            <div class="criticidad-icon">🔴</div>
+            <div class="criticidad-label">Alto</div>
+            <div class="criticidad-desc">Peligro inminente</div>
+          </div>
+        </div>
+        <input type="hidden" id="criticidad" value="">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><span class="step-number">3</span> Norma Infringida</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-group norma-search">
+          <label class="form-label">Buscar Normativa <span class="required">*</span></label>
+          <input type="text" class="form-input" id="normaSearch" placeholder="Escriba para buscar (Ej: Resolucion 0312, Decreto 1072...)" oninput="searchNorma(this.value)">
+          <div class="norma-results" id="normaResults"></div>
+          <div class="norma-selected" id="normaSelected">
+            <span class="norma-tag" id="normaTag"></span>
+            <span id="normaDesc"></span>
+            <button type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;margin-left:auto;" onclick="clearNorma()">✕</button>
+          </div>
+          <input type="hidden" id="normaId" value="">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><span class="step-number">4</span> Evidencia Fotografica</h3>
+      </div>
+      <div class="card-body">
+        <div class="file-upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div class="upload-icon">📷</div>
+          <h4>Arrastra una foto o haz clic para seleccionar</h4>
+          <p>Formatos: JPG, PNG, WEBP</p>
+          <div class="upload-limit">Tamaño maximo: 5.00 MB</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+        <div class="file-preview" id="filePreview">
+          <img id="previewImg" src="" alt="Preview">
+          <div class="file-preview-info">
+            <div class="filename" id="fileName"></div>
+            <div class="filesize" id="fileSize"></div>
+          </div>
+          <button type="button" class="file-remove" onclick="removeFile()">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar</button>
+      <button type="button" class="btn btn-primary" id="btnSubmit" onclick="submitHallazgo()">
+        <span class="spinner"></span>
+        <span class="btn-text">Guardar Hallazgo</span>
+      </button>
+    </div>
+
+    <!-- Hallazgos recientes -->
+    <div class="card" style="margin-top: 32px;">
+      <div class="card-header">
+        <h3>📋 Mis Hallazgos Recientes</h3>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="recent-findings" id="recentFindings"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Exito -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-icon">✅</div>
+    <h3>Hallazgo Registrado</h3>
+    <p>El hallazgo ha sido guardado exitosamente con estado <strong>Pendiente</strong>. El Responsable HSEQ sera notificado para su revision.</p>
+    <div class="modal-id" id="modalId">HLZ-2026-001</div>
+    <button class="btn btn-primary" onclick="closeModal()" style="width: 100%;">Registrar Otro Hallazgo</button>
+  </div>
+</div>
+
+<script>
+const normasDB = [
+  { id: 1, numero: 'Res. 0312 de 2019', articulo: 'Art. 2.2.4.6.12', desc: 'Estandares minimos del SG-SST' },
+  { id: 2, numero: 'Decreto 1072 de 2015', articulo: 'Art. 2.2.4.6', desc: 'SG-SST en el sector trabajo' },
+  { id: 3, numero: 'Res. 1401 de 2007', articulo: 'Art. 3', desc: 'Investigacion de incidentes y ATEL' },
+  { id: 4, numero: 'Res. 2346 de 2007', articulo: 'Art. 5', desc: 'Examenes medicos ocupacionales' },
+  { id: 5, numero: 'Res. 0312 de 2019', articulo: 'Art. 2.2.4.6.20', desc: 'Identificacion de peligros y valoracion de riesgos' },
+  { id: 6, numero: 'Decreto 1443 de 2014', articulo: 'Art. 2', desc: 'Conformacion del COPASST' },
+  { id: 7, numero: 'Res. 0312 de 2019', articulo: 'Art. 2.2.4.6.28', desc: 'Senalizacion de seguridad' },
+  { id: 8, numero: 'Res. 1792 de 1990', articulo: 'Art. 4', desc: 'Manejo de sustancias peligrosas' },
+];
+
+let selectedFile = null;
+let hallazgos = [
+  { id: 'HLZ-2026-008', titulo: 'Escalera sin barandas de seguridad', ubicacion: 'Planta de Produccion', criticidad: 'alto', fecha: 'Hoy, 10:30 AM', estado: 'Pendiente' },
+  { id: 'HLZ-2026-007', titulo: 'Extintor vencido en oficina administrativa', ubicacion: 'Piso 2 - Oficinas', criticidad: 'medio', fecha: 'Ayer, 4:15 PM', estado: 'Pendiente' },
+  { id: 'HLZ-2026-006', titulo: 'Piso resbaladizo en area de descanso', ubicacion: 'Comedor', criticidad: 'bajo', fecha: 'Ayer, 11:00 AM', estado: 'Pendiente' },
+];
+
+function selectCriticidad(nivel, el) {
+  document.querySelectorAll('.criticidad-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('criticidad').value = nivel;
+}
+
+function searchNorma(query) {
+  const results = document.getElementById('normaResults');
+  if (query.length < 2) { results.classList.remove('show'); return; }
+  const filtered = normasDB.filter(n => 
+    n.numero.toLowerCase().includes(query.toLowerCase()) || 
+    n.desc.toLowerCase().includes(query.toLowerCase())
+  );
+  if (filtered.length === 0) {
+    results.innerHTML = '<div class="norma-result-item" style="color:#94a3b8">No se encontraron normas. Intenta con otro termino.</div>';
+  } else {
+    results.innerHTML = filtered.map(n => `
+      <div class="norma-result-item" onclick="selectNorma(${n.id}, '${n.numero}', '${n.desc}')">
+        <span class="norma-numero">${n.numero}</span> - ${n.articulo}<br>
+        <span class="norma-desc">${n.desc}</span>
+      </div>
+    `).join('');
+  }
+  results.classList.add('show');
+}
+
+function selectNorma(id, numero, desc) {
+  document.getElementById('normaId').value = id;
+  document.getElementById('normaTag').textContent = numero;
+  document.getElementById('normaDesc').textContent = desc;
+  document.getElementById('normaSelected').classList.add('show');
+  document.getElementById('normaResults').classList.remove('show');
+  document.getElementById('normaSearch').value = numero;
+}
+
+function clearNorma() {
+  document.getElementById('normaId').value = '';
+  document.getElementById('normaSelected').classList.remove('show');
+  document.getElementById('normaSearch').value = '';
+}
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('dragover'); }
+function handleDragLeave(e) { e.preventDefault(); document.getElementById('dropZone').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) processFile(files[0]);
+}
+function handleFileSelect(e) {
+  const files = e.target.files;
+  if (files.length > 0) processFile(files[0]);
+}
+
+function processFile(file) {
+  const maxSize = 5 * 1024 * 1024; // 5MB
+  if (file.size > maxSize) {
+    showAlert('error', 'El archivo excede el limite de 5.00 MB. Por favor comprime la imagen o selecciona otra.');
+    return;
+  }
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatBytes(file.size);
+    document.getElementById('filePreview').classList.add('show');
+    hideAlert();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('filePreview').classList.remove('show');
+  document.getElementById('fileInput').value = '';
+}
+
+function formatBytes(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function showAlert(type, msg) {
+  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
+  const alert = document.getElementById('alert' + type.charAt(0).toUpperCase() + type.slice(1));
+  document.getElementById('alert' + type.charAt(0).toUpperCase() + type.slice(1) + 'Text').textContent = msg;
+  alert.classList.add('show');
+}
+function hideAlert() {
+  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
+}
+
+function submitHallazgo() {
+  hideAlert();
+  const titulo = document.getElementById('titulo').value.trim();
+  const ubicacion = document.getElementById('ubicacion').value.trim();
+  const descripcion = document.getElementById('descripcion').value.trim();
+  const criticidad = document.getElementById('criticidad').value;
+  const normaId = document.getElementById('normaId').value;
+
+  if (!titulo || !ubicacion || !descripcion) {
+    showAlert('error', 'Por favor completa todos los campos obligatorios marcados con *.');
+    return;
+  }
+  if (!criticidad) {
+    showAlert('error', 'Por favor selecciona un nivel de criticidad.');
+    return;
+  }
+  if (!normaId) {
+    showAlert('error', 'Por favor selecciona la norma infringida.');
+    return;
+  }
+
+  const btn = document.getElementById('btnSubmit');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const newId = 'HLZ-2026-' + String(hallazgos.length + 1).padStart(3, '0');
+    hallazgos.unshift({
+      id: newId,
+      titulo: titulo,
+      ubicacion: ubicacion,
+      criticidad: criticidad,
+      fecha: 'Justo ahora',
+      estado: 'Pendiente'
+    });
+    renderRecent();
+    document.getElementById('modalId').textContent = newId;
+    document.getElementById('successModal').classList.add('show');
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }, 1500);
+}
+
+function closeModal() {
+  document.getElementById('successModal').classList.remove('show');
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('titulo').value = '';
+  document.getElementById('ubicacion').value = '';
+  document.getElementById('descripcion').value = '';
+  document.querySelectorAll('.criticidad-option').forEach(o => o.classList.remove('active'));
+  document.getElementById('criticidad').value = '';
+  clearNorma();
+  removeFile();
+  hideAlert();
+}
+
+function renderRecent() {
+  const container = document.getElementById('recentFindings');
+  container.innerHTML = hallazgos.map(h => `
+    <div class="finding-item">
+      <span class="finding-badge badge-${h.criticidad}">${h.criticidad}</span>
+      <div class="finding-info">
+        <div class="title">${h.titulo}</div>
+        <div class="meta">${h.ubicacion} • ${h.id}</div>
+      </div>
+      <span class="finding-date">${h.fecha}</span>
+    </div>
+  `).join('');
+}
+
+// Inicializar
+renderRecent();
+</script>
+
+</body>
+</html>
